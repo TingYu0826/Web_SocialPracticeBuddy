@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql" // MariaDB 使用 mysql provider
+  url      = env("DATABASE_URL")
+}
+
+enum ChallengeDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+model Challenge {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  difficulty  ChallengeDifficulty @default(EASY)
+  isActive    Boolean  @default(true)
+  // 其他欄位：imageUrl 等都可再加
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  daily       DailyChallenge[]
+  userStates  UserChallenge[]
+}
+
+model DailyChallenge {
+  id          Int      @id @default(autoincrement())
+  /** 用「當地時區的日期 00:00」對應到 UTC 時間存進來（見 utils），確保唯一 */
+  dateKey     DateTime @unique
+  challengeId Int
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+/** 使用者當天的挑戰狀態 */
+model UserChallenge {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  dateKey     DateTime
+  challengeId Int
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
+
+  acceptedAt  DateTime?
+  completedAt DateTime?
+  resetByUser Boolean  @default(false)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, dateKey])   // 一位使用者一天只有一筆
+  @@index([userId, dateKey])
+}

@@ -1,0 +1,15 @@
+/* 全局样式 */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+/* 导航栏样式 */
+.navbar {
+  background-color: #f8f9fa;
+  padding: 10px;
+}
+
+.nav-items a.router-link-exact-active {
+  color: orange;
+}
